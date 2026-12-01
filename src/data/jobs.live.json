@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2026-11-30",
+ "fetchedAt": "2026-12-01",
  "note": "Pulled from employers’ own ATS boards. No salaries are invented for live rows. Application links checked every pull; confirmed-dead listings drop automatically.",
  "linkCheck": {
-  "checked": 54,
-  "dropped": 9,
+  "checked": 52,
+  "dropped": 8,
   "ambiguous": 1
  },
  "sources": [
@@ -20,7 +20,7 @@
    "id": "tala",
    "company": "Tala",
    "board": "Lever",
-   "count": 12,
+   "count": 11,
    "kept": 0,
    "ok": true,
    "scope": "kenya"
@@ -29,8 +29,8 @@
    "id": "moniepoint",
    "company": "Moniepoint",
    "board": "Greenhouse",
-   "count": 64,
-   "kept": 3,
+   "count": 75,
+   "kept": 2,
    "ok": true,
    "scope": "kenya"
   },
@@ -38,7 +38,7 @@
    "id": "branch",
    "company": "Branch",
    "board": "Greenhouse",
-   "count": 8,
+   "count": 9,
    "kept": 0,
    "ok": true,
    "scope": "kenya"
@@ -129,7 +129,7 @@
    "id": "fairmoney",
    "company": "FairMoney",
    "board": "Workable",
-   "count": 52,
+   "count": 54,
    "kept": 0,
    "ok": true,
    "scope": "kenya"
@@ -147,18 +147,17 @@
    "id": "distro",
    "company": "Distro",
    "board": "Lever",
-   "count": 0,
-   "kept": 4,
+   "count": 261,
+   "kept": 2,
    "ok": true,
-   "error": "The operation was aborted due to timeout",
-   "note": "kept the last snapshot, the board was unreachable"
+   "scope": "kenya"
   },
   {
    "id": "microsoft",
    "company": "Microsoft",
    "board": "Microsoft Careers",
-   "count": 26,
-   "kept": 26,
+   "count": 27,
+   "kept": 27,
    "ok": true,
    "scope": "africa"
   },
@@ -174,27 +173,29 @@
  ],
  "jobs": [
   {
+   "id": "apollo-manager-credit-strategy-operations",
+   "title": "Manager – Credit Strategy & Operations",
+   "companyId": "apollo",
+   "location": "Anywhere (Remote)",
+   "mode": "Hybrid",
+   "category": "Engineering",
+   "postedDays": 120,
+   "applyUrl": "https://jobs.lever.co/apolloagriculture/859ecb4c-1a82-45a4-8447-53c7076a2d91",
+   "board": "Lever",
+   "scope": "kenya",
+   "tags": [
+    "Credit"
+   ]
+  },
+  {
    "id": "moniepoint-financial-planning-analyst",
    "title": "Financial Planning Analyst",
    "companyId": "moniepoint",
    "location": "Nairobi, Kenya",
    "mode": "—",
    "category": "Data",
-   "postedDays": 69,
+   "postedDays": 71,
    "applyUrl": "https://job-boards.eu.greenhouse.io/moniepoint/jobs/4923321101",
-   "board": "Greenhouse",
-   "scope": "kenya",
-   "tags": []
-  },
-  {
-   "id": "moniepoint--head-group-fp-a",
-   "title": " Head, Group FP&A",
-   "companyId": "moniepoint",
-   "location": "Nairobi, Kenya",
-   "mode": "—",
-   "category": "Executive",
-   "postedDays": 67,
-   "applyUrl": "https://job-boards.eu.greenhouse.io/moniepoint/jobs/4923290101",
    "board": "Greenhouse",
    "scope": "kenya",
    "tags": []
@@ -206,7 +207,7 @@
    "location": "Remote, Kenya",
    "mode": "—",
    "category": "Engineering",
-   "postedDays": 10,
+   "postedDays": 11,
    "applyUrl": "https://job-boards.eu.greenhouse.io/moniepoint/jobs/5013834101",
    "board": "Greenhouse",
    "scope": "kenya",
@@ -219,7 +220,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Other",
-   "postedDays": 51,
+   "postedDays": 52,
    "applyUrl": "https://apply.workable.com/j/584476AF04",
    "board": "Workable",
    "scope": "kenya",
@@ -232,7 +233,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Growth",
-   "postedDays": 82,
+   "postedDays": 83,
    "applyUrl": "https://apply.workable.com/j/125368C404",
    "board": "Workable",
    "scope": "kenya",
@@ -245,7 +246,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Executive",
-   "postedDays": 82,
+   "postedDays": 83,
    "applyUrl": "https://apply.workable.com/j/B891AB4811",
    "board": "Workable",
    "scope": "kenya",
@@ -258,7 +259,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Growth",
-   "postedDays": 7,
+   "postedDays": 8,
    "applyUrl": "https://apply.workable.com/j/73DB9D9F8A",
    "board": "Workable",
    "scope": "kenya",
@@ -271,7 +272,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Engineering",
-   "postedDays": 33,
+   "postedDays": 34,
    "applyUrl": "https://apply.workable.com/j/B5CE217424",
    "board": "Workable",
    "scope": "kenya",
@@ -284,7 +285,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Engineering",
-   "postedDays": 82,
+   "postedDays": 83,
    "applyUrl": "https://apply.workable.com/j/EEE70403B1",
    "board": "Workable",
    "scope": "kenya",
@@ -297,7 +298,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Growth",
-   "postedDays": 161,
+   "postedDays": 162,
    "applyUrl": "https://apply.workable.com/j/E7AA1D58FD",
    "board": "Workable",
    "scope": "kenya",
@@ -310,7 +311,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Other",
-   "postedDays": 161,
+   "postedDays": 162,
    "applyUrl": "https://apply.workable.com/j/A62B548E95",
    "board": "Workable",
    "scope": "kenya",
@@ -323,7 +324,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Growth",
-   "postedDays": 161,
+   "postedDays": 162,
    "applyUrl": "https://apply.workable.com/j/8F2BB57537",
    "board": "Workable",
    "scope": "kenya",
@@ -336,7 +337,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Product",
-   "postedDays": 82,
+   "postedDays": 83,
    "applyUrl": "https://apply.workable.com/j/28C10B9CD7",
    "board": "Workable",
    "scope": "kenya",
@@ -349,7 +350,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Other",
-   "postedDays": 92,
+   "postedDays": 93,
    "applyUrl": "https://apply.workable.com/j/EC24F51CB9",
    "board": "Workable",
    "scope": "kenya",
@@ -362,7 +363,7 @@
    "location": "Kenya",
    "mode": "—",
    "category": "Engineering",
-   "postedDays": 82,
+   "postedDays": 83,
    "applyUrl": "https://apply.workable.com/j/55439F8E81",
    "board": "Workable",
    "scope": "kenya",
@@ -375,38 +376,8 @@
    "location": "Kenya",
    "mode": "Remote",
    "category": "Growth",
-   "postedDays": 19,
+   "postedDays": 21,
    "applyUrl": "https://jobs.lever.co/distro/54302f66-cbb6-4fce-9893-63222ff79c77",
-   "board": "Lever",
-   "scope": "kenya",
-   "tags": [
-    "Open Roles"
-   ]
-  },
-  {
-   "id": "distro-sales-development-representative-sdr--4ierh1",
-   "title": "Sales Development Representative (SDR)",
-   "companyId": "distro",
-   "location": "Kenya",
-   "mode": "Remote",
-   "category": "Growth",
-   "postedDays": 16,
-   "applyUrl": "https://jobs.lever.co/distro/ff6848b8-b174-476d-a2a4-2fa5894fe506",
-   "board": "Lever",
-   "scope": "kenya",
-   "tags": [
-    "Open Roles"
-   ]
-  },
-  {
-   "id": "distro-senior-director-total-rewards-operations",
-   "title": "Senior Director, Total Rewards Operations",
-   "companyId": "distro",
-   "location": "Multiple Locations",
-   "mode": "Remote",
-   "category": "Executive",
-   "postedDays": 5,
-   "applyUrl": "https://jobs.lever.co/distro/b5f9af54-203e-4cfd-b04a-e85eec620525",
    "board": "Lever",
    "scope": "kenya",
    "tags": [
@@ -420,7 +391,7 @@
    "location": "Multiple Locations",
    "mode": "Remote",
    "category": "Engineering",
-   "postedDays": 13,
+   "postedDays": 15,
    "applyUrl": "https://jobs.lever.co/distro/e42b8b2c-50e0-492f-abb1-f18b8a3c0576",
    "board": "Lever",
    "scope": "kenya",
@@ -435,7 +406,7 @@
    "location": "Egypt, Multiple Locations, Multiple Locations + 5 more",
    "mode": "—",
    "category": "Engineering",
-   "postedDays": 14,
+   "postedDays": 16,
    "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557056225",
    "board": "Microsoft Careers",
    "scope": "africa",
@@ -450,7 +421,7 @@
    "location": "Egypt, Cairo, Cairo",
    "mode": "—",
    "category": "Data",
-   "postedDays": 11,
+   "postedDays": 12,
    "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557008581",
    "board": "Microsoft Careers",
    "scope": "africa",
@@ -465,7 +436,7 @@
    "location": "Egypt, Cairo, Cairo",
    "mode": "—",
    "category": "Other",
-   "postedDays": 11,
+   "postedDays": 12,
    "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557038540",
    "board": "Microsoft Careers",
    "scope": "africa",
@@ -480,7 +451,7 @@
    "location": "Ireland, Multiple Locations, Multiple Locations; Egypt, Cairo, Cairo",
    "mode": "—",
    "category": "Data",
-   "postedDays": 5,
+   "postedDays": 6,
    "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557074271",
    "board": "Microsoft Careers",
    "scope": "africa",
@@ -495,42 +466,12 @@
    "location": "Egypt, Cairo, Cairo",
    "mode": "—",
    "category": "Engineering",
-   "postedDays": 4,
+   "postedDays": 5,
    "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557095749",
    "board": "Microsoft Careers",
    "scope": "africa",
    "tags": [
     "Cloud Solution Architecture"
-   ]
-  },
-  {
-   "id": "microsoft-customer-success-account-mgmt-french-speaker",
-   "title": "Customer Success Account Mgmt - French Speaker",
-   "companyId": "microsoft",
-   "location": "Egypt, Cairo, Cairo",
-   "mode": "—",
-   "category": "Growth",
-   "postedDays": 5,
-   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557052679",
-   "board": "Microsoft Careers",
-   "scope": "africa",
-   "tags": [
-    "Customer Success Account Mgmt"
-   ]
-  },
-  {
-   "id": "microsoft-software-engineer-internship-opportunities-ignit",
-   "title": "Software Engineer: Internship Opportunities - Ignite Program for People with Disabilities",
-   "companyId": "microsoft",
-   "location": "Egypt, Cairo, Cairo",
-   "mode": "—",
-   "category": "Engineering",
-   "postedDays": 17,
-   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557073162",
-   "board": "Microsoft Careers",
-   "scope": "africa",
-   "tags": [
-    "Software Engineering"
    ]
   },
   {
@@ -540,7 +481,7 @@
    "location": "Egypt, Cairo, Cairo",
    "mode": "—",
    "category": "Engineering",
-   "postedDays": 17,
+   "postedDays": 18,
    "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557073164",
    "board": "Microsoft Careers",
    "scope": "africa",
@@ -549,48 +490,33 @@
    ]
   },
   {
-   "id": "microsoft-community-affairs-metro-manager",
-   "title": "Community Affairs Metro Manager",
+   "id": "microsoft-software-engineer-internship-opportunities-ignit",
+   "title": "Software Engineer: Internship Opportunities - Ignite Program for People with Disabilities",
    "companyId": "microsoft",
-   "location": "South Africa, Multiple Locations, Multiple Locations",
+   "location": "Egypt, Cairo, Cairo",
    "mode": "—",
-   "category": "Other",
-   "postedDays": 7,
-   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557073401",
+   "category": "Engineering",
+   "postedDays": 18,
+   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557073162",
    "board": "Microsoft Careers",
    "scope": "africa",
    "tags": [
-    "Business Program Management"
+    "Software Engineering"
    ]
   },
   {
-   "id": "microsoft-business-program-mgr-bbbee-internship-pwd-opport",
-   "title": "Business Program Mgr - BBBEE Internship (PwD Opportunities)",
+   "id": "microsoft-customer-success-account-management-leader",
+   "title": "Customer Success Account Management Leader",
    "companyId": "microsoft",
-   "location": "South Africa, Gauteng, Johannesburg",
+   "location": "South Africa, Gauteng, Johannesburg; South Africa, Western Cape, Cape Town",
    "mode": "—",
-   "category": "Other",
-   "postedDays": 42,
-   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393556972272",
+   "category": "Growth",
+   "postedDays": 1,
+   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557103864",
    "board": "Microsoft Careers",
    "scope": "africa",
    "tags": [
-    "Business Program Management"
-   ]
-  },
-  {
-   "id": "microsoft-senior-research-scientist",
-   "title": "Senior Research Scientist",
-   "companyId": "microsoft",
-   "location": "Kenya, Nairobi City, Nairobi",
-   "mode": "—",
-   "category": "Data",
-   "postedDays": 11,
-   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557072759",
-   "board": "Microsoft Careers",
-   "scope": "africa",
-   "tags": [
-    "Research Sciences"
+    "Customer Success Account Mgmt"
    ]
   },
   {
@@ -681,6 +607,21 @@
    "scope": "africa",
    "tags": [
     "Customer Success Account Mgmt"
+   ]
+  },
+  {
+   "id": "microsoft-business-program-mgr-bbbee-internship-pwd-opport",
+   "title": "Business Program Mgr - BBBEE Internship (PwD Opportunities)",
+   "companyId": "microsoft",
+   "location": "South Africa, Gauteng, Johannesburg",
+   "mode": "—",
+   "category": "Other",
+   "postedDays": null,
+   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393556972272",
+   "board": "Microsoft Careers",
+   "scope": "africa",
+   "tags": [
+    "Business Program Management"
    ]
   },
   {
@@ -816,6 +757,51 @@
    "scope": "africa",
    "tags": [
     "Onboarding Mgmt"
+   ]
+  },
+  {
+   "id": "microsoft-customer-success-account-mgmt-french-speaker",
+   "title": "Customer Success Account Mgmt - French Speaker",
+   "companyId": "microsoft",
+   "location": "Egypt, Cairo, Cairo",
+   "mode": "—",
+   "category": "Growth",
+   "postedDays": null,
+   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557052679",
+   "board": "Microsoft Careers",
+   "scope": "africa",
+   "tags": [
+    "Customer Success Account Mgmt"
+   ]
+  },
+  {
+   "id": "microsoft-senior-research-scientist",
+   "title": "Senior Research Scientist",
+   "companyId": "microsoft",
+   "location": "Kenya, Nairobi City, Nairobi",
+   "mode": "—",
+   "category": "Data",
+   "postedDays": null,
+   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557072759",
+   "board": "Microsoft Careers",
+   "scope": "africa",
+   "tags": [
+    "Research Sciences"
+   ]
+  },
+  {
+   "id": "microsoft-community-affairs-metro-manager",
+   "title": "Community Affairs Metro Manager",
+   "companyId": "microsoft",
+   "location": "South Africa, Multiple Locations, Multiple Locations",
+   "mode": "—",
+   "category": "Other",
+   "postedDays": null,
+   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557073401",
+   "board": "Microsoft Careers",
+   "scope": "africa",
+   "tags": [
+    "Business Program Management"
    ]
   }
  ]
