@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-04",
+ "fetchedAt": "2026-12-05",
  "note": "Microsoft roles in African countries, pulled from apply.careers.microsoft.com/api/pcsx/search (its location filter works per country). Committed so the board keeps working when Microsoft rate-limits us.",
  "jobs": [
   {
@@ -190,6 +190,13 @@
    "location": "South Africa, Gauteng, Johannesburg; South Africa, Western Cape, Cape Town",
    "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557103864",
    "department": "Customer Success Account Mgmt"
+  },
+  {
+   "id": "microsoft-digital-account-executive-uae-market-arabic-spea",
+   "title": "Digital Account Executive - UAE market (Arabic speaking)",
+   "location": "Ireland, Dublin, Dublin; Spain, Barcelona, Barcelona; Egypt, Cairo, Cairo",
+   "applyUrl": "https://apply.careers.microsoft.com/careers/job/1970393557111010",
+   "department": "Digital Account Management"
   }
  ]
 }
