@@ -7,8 +7,14 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   compressHTML: false, // keep void-element trailing slashes so third-party badge verifiers match the exact snippet
   site: 'https://startups.co.ke',
+  // Internal links are written without a trailing slash (/jobs, not /jobs/).
+  // Emitting jobs.html instead of jobs/index.html lets Cloudflare serve /jobs
+  // directly; with directory output every one of those links 307-redirected
+  // to the slashed URL. Canonicals and the sitemap follow the same form.
+  trailingSlash: 'never',
   integrations: [sitemap()],
   build: {
+    format: 'file',
     // Inline all CSS into <style> in the HTML head — removes the render-
     // blocking /_astro/*.css request PSI measured at ~890ms on mobile.
     inlineStylesheets: 'always',

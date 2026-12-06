@@ -22,7 +22,8 @@ const {
 } = Astro.props;
 
 const site = Astro.site ?? new URL(SITE.url);
-const canonical = new URL(Astro.url.pathname, site).href;
+// build.format "file" reports /jobs.html; the public URL is /jobs.
+const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/", site).href;
 const ogImage = new URL(image, site).href;
 const fullTitle = title === SITE.title ? title : `${title} · startups.co.ke`;
 ---

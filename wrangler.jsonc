@@ -10,7 +10,9 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    // /jobs is served from jobs.html with no redirect (Astro build.format "file").
+    "html_handling": "auto-trailing-slash"
   },
   "build": {
     "command": "bun run build"

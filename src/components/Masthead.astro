@@ -3,7 +3,7 @@
 import Logo from './Logo.astro';
 import { SITE } from '@/config/site';
 const nav = SITE.nav;
-const path = Astro.url.pathname;
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
 <header class="sticky top-0 z-40 border-b border-ink bg-paper/95 backdrop-blur-sm">

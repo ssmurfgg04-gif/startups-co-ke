@@ -59,8 +59,10 @@ const SOURCES = [
   // Global employers: their boards carry no Kenya-based roles, but they do
   // hire in Africa, so they are tracked with the "africa" scope and labelled
   // as Africa-wide on the board instead of being dropped.
-  { id: 'microsoft', board: 'Microsoft Careers', company: 'Microsoft', companyId: 'microsoft', hq: 'us', scope: 'africa', microsoft: true },
-  { id: 'apple', board: 'Apple Careers', company: 'Apple', companyId: 'apple', hq: 'us', scope: 'africa', apple: true },
+  // Microsoft and Apple ("africa" scope) were removed Dec 2026: their roles are
+  // based outside Kenya and carry one-line descriptions, so listing them as
+  // jobs for Kenyan candidates broke Google's JobPosting rules and inflated the
+  // count. Their fetchers stay below in case a Kenya-based role appears.
 ];
 
 const CATEGORY_RULES = [

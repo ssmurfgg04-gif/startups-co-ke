@@ -177,7 +177,8 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(
 /** Curated + live, deduped on company+title similarity (curated rows win). */
 export function allJobs(): (Job | LiveJob)[] {
   const seen = new Set(JOBS.map((j) => `${j.companyId}::${norm(j.title)}`));
-  const fresh = LIVE.jobs.filter((j) => !seen.has(`${j.companyId}::${norm(j.title)}`));
+  // Kenya roles only: roles based in other countries are not jobs for this board.
+  const fresh = LIVE.jobs.filter((j) => (j.scope || 'kenya') === 'kenya' && !seen.has(`${j.companyId}::${norm(j.title)}`));
   return [...JOBS, ...fresh];
 }
 
