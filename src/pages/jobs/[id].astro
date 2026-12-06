@@ -65,12 +65,16 @@ const salaryLine = live
     ? `KSh ${job.salaryMin}–${job.salaryMax}K per month (market band, not an offer)`
     : job.salary;
 
-const jsonld = {
+/** JobPosting markup only for curated rows, which carry a full description.
+ *  Live ATS rows have no description of their own, and Google's job-posting
+ *  rules treat thin or templated descriptions as spam, so they get plain
+ *  page markup instead. */
+const jsonld = !live ? {
   '@context': 'https://schema.org',
   '@type': 'JobPosting',
   title: job.title,
   description,
-  datePosted: live ? LIVE.fetchedAt : undefined,
+  datePosted: new Date(Date.now() - (job.postedDays ?? 0) * 86400000).toISOString().slice(0, 10),
   employmentType: live ? 'FULL_TIME' : undefined,
   hiringOrganization: {
     '@type': 'Organization',
@@ -85,6 +89,12 @@ const jsonld = {
   url,
   directApply: false,
   ...(live ? { industry: employer.sector } : {}),
+} : {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  url,
 };
 ---
 

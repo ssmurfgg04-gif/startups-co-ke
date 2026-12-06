@@ -38,9 +38,14 @@ const years = [...byYear.keys()].sort((a, b) => a - b);
 let cum = 0;
 const cumPoints = years.map((y) => { cum += byYear.get(y) as number; return { y, v: cum }; });
 const maxCum = Math.max(...cumPoints.map((p) => p.v), 1);
+/** Search title: the company's own tagline when it is short enough to show
+ *  in full, otherwise what a searcher wants from the page. */
+const profileTitle = c.tagline && `${c.name}: ${c.tagline}`.length <= 60
+  ? `${c.name}: ${c.tagline.replace(/\.$/, "")}`
+  : `${c.name}, Kenyan ${c.sector.toLowerCase()} startup: funding, founders, jobs`;
 ---
 <Base
-  title={`${c.name}, ${c.sector} startup profile`}
+  title={profileTitle}
   description={`${c.name}: ${c.tagline.slice(0, 120)} Funding, investors, team and signals, compiled from public sources with per-figure statuses.`}
   ogType="website"
   jsonld={{

@@ -30,27 +30,14 @@ function shortDays(pd: number): string {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Tech jobs at Kenyan startups',
-    itemListElement: jobs.map((j, i) => {
-      const c = employerById(j.companyId)!;
-      const live = isLive(j);
-      return {
-        '@type': 'ListItem',
-        position: i + 1,
-        item: {
-          '@type': 'JobPosting',
-          title: j.title,
-          hiringOrganization: { '@type': 'Organization', name: c.name },
-          jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.location, addressCountry: 'KE' } },
-          ...(j.mode === 'Remote' ? { jobLocationType: 'TELECOMMUTE' } : {}),
-          datePosted: live
-            ? (j.postedDays ? new Date(Date.now() - j.postedDays * 86400000).toISOString().slice(0, 10) : LIVE.fetchedAt)
-            : new Date(Date.now() - j.postedDays * 86400000).toISOString().slice(0, 10),
-          ...(!live && j.salaryMin != null && j.salaryMax != null ? { baseSalary: { '@type': 'MonetaryAmount', currency: 'KES', value: { '@type': 'QuantitativeValue', minValue: j.salaryMin * 1000, maxValue: j.salaryMax * 1000, unitText: 'MONTH' } } } : {}),
-          description: live ? `${j.title}, ${j.location} · ${j.mode} (live from ${c.name}'s ${j.board} board)` : j.description + (j.source ? ` (Source: ${j.source})` : ''),
-          url: live ? j.applyUrl : `${SITE.url}/jobs`,
-        },
-      };
-    }),
+    // List pages must not carry JobPosting markup (Google job-posting
+    // guidelines); each role's own page at /jobs/<id> carries it.
+    itemListElement: jobs.map((j, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${SITE.url}/jobs/${j.id}`,
+      name: `${j.title} at ${employerById(j.companyId)!.name}`,
+    })),
   }}
 >
   <!-- Dark hero -->
