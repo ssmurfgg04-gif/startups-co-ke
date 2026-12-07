@@ -305,14 +305,14 @@ export const REPORTS: Report[] = [
 
 /** Real consumer-interest snapshot (Google Trends KE RSS, Oct 15 2026). */
 export const TRENDS: { keyword: string; volume: string }[] = [
-  { keyword: 'kobbie mainoo', volume: '200+' },
-  { keyword: 'harsh goenka', volume: '200+' },
-  { keyword: 'genoa vs torino', volume: '200+' },
-  { keyword: 'oprah winfrey', volume: '100+' },
-  { keyword: 'ksh295 million nairobi land scheme', volume: '200+' },
-  { keyword: 'juventus vs udinese', volume: '100+' },
-  { keyword: 'getafe vs valencia', volume: '100+' },
-  { keyword: 'is marlon dead', volume: '200+' },
-  { keyword: 'ferdinand omanyala', volume: '100+' },
-  { keyword: 'ukraine', volume: '200+' },
+  { keyword: 'uganda', volume: '200+' },
+  { keyword: 'troyes vs ol', volume: '100+' },
+  { keyword: 'richarlison', volume: '200+' },
+  { keyword: 'sam altman', volume: '100+' },
+  { keyword: 'snow', volume: '200+' },
+  { keyword: 'el niño', volume: '500+' },
+  { keyword: 'gor mahia f.c.', volume: '2000+' },
+  { keyword: 'driving school', volume: '200+' },
+  { keyword: 'parliament', volume: '200+' },
+  { keyword: 'friendly fire', volume: '100+' },
 ];
