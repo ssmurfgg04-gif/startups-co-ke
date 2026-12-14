@@ -305,14 +305,14 @@ export const REPORTS: Report[] = [
 
 /** Real consumer-interest snapshot (Google Trends KE RSS, Oct 15 2026). */
 export const TRENDS: { keyword: string; volume: string }[] = [
-  { keyword: 'real sociedad vs getafe', volume: '100+' },
-  { keyword: 'kenya power', volume: '500+' },
-  { keyword: 'parma vs fiorentina', volume: '100+' },
-  { keyword: 'arsenal today', volume: '100+' },
-  { keyword: 'fantasy premier league', volume: '100+' },
-  { keyword: 'fpl', volume: '200+' },
-  { keyword: 'arsenal fixtures', volume: '200+' },
-  { keyword: 'club brugge vs westerlo', volume: '100+' },
-  { keyword: 'fenerbahçe vs trabzonspor', volume: '500+' },
-  { keyword: 'granada vs girona', volume: '200+' },
+  { keyword: 'besiktas', volume: '200+' },
+  { keyword: 'benfica vs braga', volume: '100+' },
+  { keyword: 'g20', volume: '200+' },
+  { keyword: 'juventus vs monza', volume: '200+' },
+  { keyword: 'zamalek', volume: '200+' },
+  { keyword: 'google pixel 11 pro xl', volume: '500+' },
+  { keyword: 'boxing', volume: '200+' },
+  { keyword: 'chelsea 58m boost xabi alonso', volume: '500+' },
+  { keyword: 'efl cup', volume: '200+' },
+  { keyword: 'samsung', volume: '200+' },
 ];
