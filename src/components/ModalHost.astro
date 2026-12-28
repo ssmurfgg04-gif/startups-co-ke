@@ -73,7 +73,7 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
       <p class="mono-label">Your listings</p>
       <p id="my-listings-msg" class="mt-1.5 text-[12.5px] text-mut" role="status">Loading your listings&hellip;</p>
       <ul id="my-listings" class="mt-2 space-y-2"></ul>
-      <p class="mt-2 text-[12px] text-mut">Listed without an account? Email us and we'll link it to you, then you can edit it here.</p>
+      <p class="mt-2 text-[12px] text-mut">Published without an account? Sign in with the email you typed on the form and the listing shows up here. Can't use that email? <a class="text-amber underline" href="/contact">Contact us</a>.</p>
     </div>
     <p class="mono-label mt-4 border-t border-line pt-4">Set or change password</p>
     <p class="mt-1 text-[12.5px] text-mut">Skip the emailed link next time: sign in with this address and a password.</p>
@@ -146,6 +146,7 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
       <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-green">✓ Your startup is live</p>
       <p class="mt-1.5 text-[14px] text-ink2">It's published, here's your page:</p>
       <p class="mt-1.5 break-all font-mono text-[12.5px] text-ink" data-live-url></p>
+      <p class="mt-1.5 text-[13px] text-ink2">To change it later, sign in at the top of the site with <span data-edit-email>the email you typed above</span>.</p>
       <div class="mt-3 flex flex-wrap gap-2">
         <a class="btn btn-amber h-9 px-4" data-open-live href="/startups/community" target="_blank" rel="noopener">Open my profile →</a>
         <button type="button" class="btn btn-ghost h-9 px-4" data-copy-live>Copy link</button>
@@ -620,7 +621,11 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
     return { slug: String(out.slug), url: String(out.url || `https://startups.co.ke/startups/community/${out.slug}`) };
   }
 
-  function showPublishSuccess(slug: string) {
+  function showPublishSuccess(slug: string, accountEmail?: string) {
+    // Signed in: the listing already belongs to that account, whatever contact
+    // email was typed. Otherwise the typed address is the one that can link it.
+    submitForm?.querySelector('[data-edit-email]')?.replaceChildren(
+      document.createTextNode(accountEmail || 'the email you typed above'));
     const url = `https://startups.co.ke/startups/community/${slug}`;
     submitForm?.querySelector('[data-live-url]')?.replaceChildren(document.createTextNode(url));
     const open = submitForm?.querySelector<HTMLAnchorElement>('[data-open-live]');
@@ -727,7 +732,7 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
               localStorage.removeItem('sck-auth-none');
               window.dispatchEvent(new CustomEvent('sck:auth-changed', { detail: { email: pd?.user?.email || email } }));
             } catch { /* storage blocked, idle check self-corrects later */ }
-            window.sckToast({ title: 'Signed in', body: 'Welcome back. You are signed in with email and password.' });
+            window.sckToast({ title: 'Signed in', body: 'Press Account at the top to see and edit your listings.' });
             return;
           }
 
@@ -817,10 +822,12 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
           }
           // 2) magic-link identity (optional, raises rate limit, marks signedin)
           let token: string | undefined;
+          let accountEmail: string | undefined;
           try {
             const sb = sbMod.supabase();
             const sess = sb ? await sb.auth.getSession() : null;
             token = sess?.data.session?.access_token;
+            accountEmail = sess?.data.session?.user?.email;
           } catch { /* anon publish is supported */ }
           // 3) publish, live immediately (idempotent clientRef: retries safe)
           const out = await publishListing({
@@ -829,7 +836,7 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
             turnstile: tsToken,
             logoUrl: logoPath ? sbMod.logoPublicUrl(logoPath) : undefined,
           }, token);
-          showPublishSuccess(out.slug);
+          showPublishSuccess(out.slug, accountEmail);
           window.sckToast({ title: 'Live now', body: 'Your startup page is published, grab the link below.' });
           return; // dialog stays open on the success panel
         } else {
@@ -1044,7 +1051,9 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
     county: string; description: string; founderName: string; email: string; logoUrl: string | null;
     status: string; createdAt: string | null; url: string;
   };
+  type LinkableListing = { slug: string; name: string; createdAt: string | null; url: string };
   let myListings: MyListing[] = [];
+  let linkable: LinkableListing[] = [];
   const myListMsg = document.getElementById('my-listings-msg');
   const myListUl = document.getElementById('my-listings');
 
@@ -1069,6 +1078,7 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`);
       myListings = Array.isArray(out.listings) ? out.listings : [];
+      linkable = Array.isArray(out.linkable) ? out.linkable : [];
       renderMyListings();
     } catch (err) {
       myListMsg.textContent = `Could not load your listings (${String((err as Error).message || err)}).`;
@@ -1078,7 +1088,8 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
   function renderMyListings() {
     if (!myListMsg || !myListUl) return;
     myListUl.replaceChildren();
-    if (!myListings.length) {
+    for (const l of linkable) myListUl.append(linkableRow(l));
+    if (!myListings.length && !linkable.length) {
       myListMsg.classList.remove('hidden');
       myListMsg.textContent = 'No listings under this account yet. Publish one and it appears here to edit.';
       return;
@@ -1110,6 +1121,51 @@ const turnstileSiteKey = TURNSTILE_SITE_KEY;
       li.append(info, actions);
       myListUl.append(li);
     }
+  }
+
+  /** A live listing published with this email but no account: one press links
+   *  it to this account and opens the edit form. */
+  function linkableRow(l: LinkableListing) {
+    const li = document.createElement('li');
+    li.className = 'border border-amber bg-paper2 px-3 py-2.5';
+    const text = document.createElement('p');
+    text.className = 'text-[13.5px] leading-snug text-ink';
+    const page = document.createElement('a');
+    page.className = 'underline';
+    page.href = l.url; page.target = '_blank'; page.rel = 'noopener'; page.textContent = l.name;
+    text.append(page, ' was published with this email, without an account. Is it yours?');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-amber mt-2 h-8 px-3 text-[12.5px]';
+    btn.textContent = 'Yes, let me edit it';
+    const err = document.createElement('p');
+    err.className = 'mt-1.5 hidden text-[12.5px] text-clay';
+    err.setAttribute('role', 'alert');
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      err.classList.add('hidden');
+      try {
+        const token = await sessionToken();
+        if (!token) throw new Error('Your session expired, sign out and back in, then try again.');
+        const res = await fetch('/api/listing-link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ slug: l.slug }),
+          signal: AbortSignal.timeout(20000),
+        });
+        const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`);
+        await loadMyListings();
+        const mine = myListings.find((m) => m.slug === l.slug);
+        if (mine) openEditListing(mine);
+      } catch (e) {
+        err.textContent = String((e as Error).message || e);
+        err.classList.remove('hidden');
+        btn.disabled = false;
+      }
+    });
+    li.append(text, btn, err);
+    return li;
   }
 
   function openEditListing(l: MyListing) {

@@ -114,8 +114,14 @@ Auth: Supabase Auth, password first with an email-link alternative (same dialog)
 - **Self-serve edits:** a signed-in founder sees *Your listings* in the same auth
   dialog and can edit, hide or republish their own row (`GET /api/my-listings`,
   `POST /api/listing-update`). Ownership is enforced in the query itself
-  (`slug` AND `data->>userId`); non-owners get 404, never 403. Anonymous
-  submissions can be claimed by emailing the desk, which links `userId` once.
+  (`slug` AND `data->>userId`); non-owners get 404, never 403.
+- **Published without an account:** the founder signs in with the email they typed
+  on the form, opens *Account*, and presses *Yes, let me edit it*
+  (`POST /api/listing-link`). The form's email is never checked, so it only decides
+  *which* confirmed account may link the listing. A listing that already has an owner
+  never changes hands, and one the desk hid cannot be linked. If the email on the form
+  was wrong, set the right one on the listing's card at `/desk`. Linking switches
+  itself off if Supabase's "Confirm email" setting is ever turned off.
 - **Spam controls:** Cloudflare Turnstile on publish (single-use token; verified
   once in `/api/startup-create`, so the rate-limit bucket is not burned),
   hidden honeypot (`company_url`), strict field caps, https-only website links,
@@ -144,7 +150,7 @@ Auth: Supabase Auth, password first with an email-link alternative (same dialog)
   The literal address appears only inside JSON-LD `contactPoint` (inert data, not scrambled).
 - **SVG dash/pulse animations are hover-gated** and all animations respect
   `prefers-reduced-motion` at the CSS level (no-JS included).
-- Verified: `bun run test` (62 assertions across `scripts/unit_s7.mjs`, `unit_s8.mjs` and `unit_logo.mjs`, run against
+- Verified: `bun run test` (`scripts/unit_s7.mjs`, `unit_s8.mjs`, `unit_logo.mjs` and `unit_listing_link.mjs`, run against
   `worker/lib.mjs` + `worker/render.mjs` — the code that actually ships).
 
 ## Contact

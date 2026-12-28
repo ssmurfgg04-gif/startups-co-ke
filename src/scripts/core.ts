@@ -48,7 +48,12 @@ if (reduce) {
       window.dispatchEvent(new CustomEvent('sck:auth-changed', { detail: { email: data.session.user?.email || null } }));
     }
     if (isRecovery && !location.pathname.startsWith('/auth/reset')) location.replace('/auth/reset');
-    else if (isSignup) window.sckToast?.({ title: 'Email confirmed', body: 'Your address is verified. You can sign in with your password now.' });
+    else if (data?.session) {
+      window.sckToast?.({
+        title: isSignup ? 'Email confirmed' : 'Signed in',
+        body: 'Press Account at the top to see and edit your listings.',
+      });
+    }
   } catch {
     /* leave the hash untouched; nothing else in the page depends on it */
   }
@@ -65,7 +70,9 @@ if (reduce) {
   if (!btn) return;
   const setChip = (email: string | null | undefined) => {
     if (email) {
-      btn.textContent = email.split('@')[0] + ' · Sign out';
+      // Opens the account panel (listings, password, sign out); it does not
+      // sign anyone out, so it must not say so.
+      btn.textContent = 'Account';
       btn.dataset.signedIn = '1';
     } else {
       btn.textContent = 'Sign in';

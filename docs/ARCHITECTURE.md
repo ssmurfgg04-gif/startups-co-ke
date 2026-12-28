@@ -57,6 +57,7 @@ Two backends, one writer:
 | POST | `/api/newsletter` | `handleNewsletter` :472 | none | `newsletter_subscribers`, `rate_limits` | `no-store` |
 | POST | `/api/logo-upload-url` | `handleLogoUploadUrl` :531 | none (honeypot + cap) | Storage signed URL | `no-store` |
 | POST | `/api/listing-update` | `handleListingUpdate` :358 | bearer (owner) | `community_startups`, `rate_limits` | `no-store` |
+| POST | `/api/listing-link` | `handleListingLink` | bearer (confirmed email matches the listing) | `community_startups`, `rate_limits` | `no-store` |
 | * | anything else | `asset404` :144 → `ASSETS` | — | `dist/404.html` | `no-store`, `noindex` |
 
 Legacy `/.netlify/functions/*` aliases still resolve for list, page, create, review and newsletter (client compatibility).
@@ -83,6 +84,13 @@ The old `POST /api/notify` is intentionally gone (open email relay).
 5. `updateListingByOwner` (`lib.mjs:526`) scopes the PATCH by `slug` **and** `data->>userId`, so the query itself enforces ownership.
 6. Pages are rendered per request, so the edit is visible on the next load.
 
+### Link a listing published without an account
+
+1. `GET /api/my-listings` also returns `linkable`: live listings with no `userId` whose link email equals the session's confirmed email.
+2. The founder presses the button → `POST /api/listing-link` → bearer (401) → 30/day/IP (429) → `canLink` (one 404 for every refusal) → Supabase must have "Confirm email" on (`mailboxProofRequired`, else 503) → `linkListing`.
+3. The link email is `data.claimEmail` (set on the desk with the `link-email` action) or, without one, `data.email` from the form.
+4. The PATCH repeats the conditions (`userId` is null, same emails, still published), so a race or a desk change in between updates nothing.
+
 ### Other forms (claim, job, event, intro, issue, trial, buy, sponsor, register)
 
 `POST /api/review-submit` → honeypot → kind allow-list → payload flattened/capped → 20/day/IP → `review_queue` insert → Resend ping. No auth, no Turnstile (these forms are the fallback path and replay from an offline queue).
@@ -94,7 +102,7 @@ Unsubscribe: HMAC token (`unsubToken`), one-click via `/api/unsubscribe`, plus `
 
 ### Desk
 
-`/desk` is a static shell with an inline app; data comes from `/desk/data` (404 when the session is not `DESK_EMAIL`). Actions: unlist / restore / delete a listing, mark a queue row done. Deletes are the only destructive action; everything else is a status change kept for audit.
+`/desk` is a static shell with an inline app; data comes from `/desk/data` (404 when the session is not `DESK_EMAIL`). Actions: unlist / restore / delete a listing, choose which email may link an unowned one, mark a queue row done. Deletes are the only destructive action; everything else is a status change kept for audit.
 
 ## 4. Data and storage
 

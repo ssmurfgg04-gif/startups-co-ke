@@ -1,6 +1,6 @@
 // E2E — founder self-serve edit of their OWN community listing.
 // Covers: signed-in create, my-listings auth, owner edit, hide/republish,
-// non-owner + anon rejection. Run against wrangler dev or prod:
+// non-owner + anon rejection, linking an anonymous listing by email. Run against wrangler dev or prod:
 //   node scripts/e2e_listing_edit.mjs http://localhost:8787
 //   node scripts/e2e_listing_edit.mjs https://startups.co.ke
 //
@@ -124,17 +124,30 @@ ok('anon edit -> 401', byAnon.status === 401, `http ${byAnon.status}`);
 const stillOk = await (await fetch(`${BASE}/startups/community/${slugA}`)).text();
 ok('listing unchanged after hijack attempts', stillOk.includes(NEW_TAGLINE));
 
-// 7. anon-created listing (no userId) cannot be self-edited by anyone.
+// 7. anon-created listing (no userId) cannot be edited until it is linked, and
+//    only the account whose confirmed email matches the form can link it.
 //    Creates and edits share one per-IP bucket, so clear it first (the anon
 //    cap is 5 and the edit assertions above already spent it).
 for (const ip of (process.env.QA_RESET_IPS || 'unknown,127.0.0.1').split(',').map((s) => s.trim()).filter(Boolean)) {
   await sb(`/rest/v1/rate_limits?ip=eq.${encodeURIComponent(ip)}`, { method: 'DELETE' });
 }
-const cAnon = await createListing(`E2EAnon${stamp}`, '');
+const cAnon = await createListing(`E2EAnon${stamp}`, '', { email: B.email });
 const slugAnon = cAnon.j?.slug;
 ok('anon create -> 200 + slug', cAnon.status === 200 && Boolean(slugAnon), `http ${cAnon.status} slug=${slugAnon}`);
 const editAnon = await update({ slug: slugAnon, name: `E2EAnon${stamp}`, website: `https://example-${stamp}.co.ke`, tagline: 'claim attempt here' }, A.token);
 ok('anon listing not editable by others -> 404', editAnon.status === 404, `http ${editAnon.status} ${JSON.stringify(editAnon.j)}`);
+
+const link = async (slug, token) => (await fetch(BASE + '/api/listing-link', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+  body: JSON.stringify({ slug }),
+})).status;
+ok('other user cannot link it -> 404', (await link(slugAnon, A.token)) === 404);
+ok('matching email is offered it', ((await myListings(B.token)).j?.linkable || []).some((l) => l.slug === slugAnon));
+ok('matching email links it -> 200', (await link(slugAnon, B.token)) === 200);
+const editLinked = await update({ slug: slugAnon, name: `E2EAnon${stamp}`, website: `https://example-${stamp}.co.ke`, tagline: 'edited after linking', email: B.email }, B.token);
+ok('linked listing is editable by its founder -> 200', editLinked.status === 200, `http ${editLinked.status}`);
+ok('still closed to others -> 404', (await link(slugAnon, A.token)) === 404);
 
 // cleanup
 console.log('\ncleanup…');
