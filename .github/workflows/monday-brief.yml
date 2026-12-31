@@ -28,6 +28,7 @@ jobs:
           node scripts/unit_s7.mjs
           node scripts/unit_s8.mjs
           node scripts/unit_logo.mjs
+          node scripts/unit_listing_link.mjs
       - name: Jobs freshness check
         run: node scripts/fetch_jobs.mjs
       - name: Verify jobs snapshot

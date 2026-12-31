@@ -14,6 +14,7 @@
  *   POST /api/logo-upload-url                   mint a one-shot logo upload URL
  *   GET  /api/my-listings                       a signed-in founder's own listings
  *   POST /api/listing-update                    founder edits/hides their OWN listing
+ *   POST /api/listing-link                      founder links a listing published without an account
  * Legacy /​.netlify/functions/* POST paths map to the same handlers so old
  * cached bundles never break.
  *
@@ -23,11 +24,11 @@
  */
 
 import {
-  attemptEmail, checkRateLimit, clientIp, createListing, deleteListing, deskEmail, digestLines,
-  findByClientRef, getListing, getListingRow, json, listListings, listListingsByUser, listSubscribers,
-  mintLogoUpload, neverSentSubscribers, newsletterSubscribe, queueInsert, queueMarkDone, queueList,
+  attemptEmail, canLink, checkRateLimit, clientIp, createListing, deleteListing, deskEmail, digestLines,
+  findByClientRef, getListing, getListingRow, json, linkListing, listLinkableByEmail, listListings, listListingsByUser, listSubscribers,
+  mailboxProofRequired, mintLogoUpload, neverSentSubscribers, newsletterSubscribe, queueInsert, queueMarkDone, queueList,
   recordSends, removeSubscriber, sb,
-  sendEmailBatch, setListingStatus, slugify, subscriberCount, uniqueSlug, unsubToken, unsubValid,
+  sendEmailBatch, setLinkEmail, setListingStatus, slugify, subscriberCount, uniqueSlug, unsubToken, unsubValid,
   updateListingByOwner, validateListing, verifyTurnstile, verifyUser,
 } from './lib.mjs';
 import { deskHtml, notFoundPage, renderMarkdown, renderPage, unsubscribeConfirmPage, unsubscribePage } from './render.mjs';
@@ -322,6 +323,9 @@ const OWNER_STATUS = { unlist: 'unlisted', republish: 'published' };
  * panel can offer a real "edit your listing" instead of the old "email the
  * desk" dead end. Auth is by Supabase session; the query is filtered to
  * data->>userId = the verified user id, so it can never leak another's rows.
+ *
+ * `linkable` holds live listings with no owner that were published with this
+ * session's own confirmed address. Nothing is linked until the founder asks.
  */
 async function handleMyListings(req, env) {
   if (!env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_SERVICE_KEY) {
@@ -349,7 +353,74 @@ async function handleMyListings(req, env) {
     createdAt: r.createdAt || null,
     url: `https://startups.co.ke/startups/community/${r.slug}`,
   }));
-  return json(200, { ok: true, count: listings.length, listings }, { ...CORS, ...NO_STORE });
+
+  // Best-effort: a failed lookup must not hide the listings they already own.
+  const found = user.id ? (await listLinkableByEmail(env, user.email)) || [] : [];
+  const linkable = found.length && (await mailboxProofRequired(env))
+    ? found.map((r) => ({
+      slug: r.slug, name: r.name, createdAt: r.createdAt || null,
+      url: `https://startups.co.ke/startups/community/${r.slug}`,
+    }))
+    : [];
+  return json(200, { ok: true, count: listings.length, listings, linkable }, { ...CORS, ...NO_STORE });
+}
+
+const NOT_LINKABLE = 'This listing cannot be linked to this address. Sign in with the email you typed when you published it, or email us and we will sort it out.';
+
+/**
+ * POST /api/listing-link: a founder takes ownership of a listing they published
+ * without an account. The address on that form was never checked, so it proves
+ * nothing by itself: the caller has to be signed in with that same address,
+ * confirmed. Every refusal is the same 404, so this never tells anyone which
+ * address a listing carries or whether it has an owner.
+ */
+async function handleListingLink(req, env, ctx) {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_SERVICE_KEY) {
+    return json(503, { ok: false, error: 'Listings storage is not configured yet.' }, { ...CORS, ...NO_STORE });
+  }
+  let body;
+  try { body = await req.json(); } catch { return json(400, { ok: false, error: 'invalid JSON' }, { ...CORS, ...NO_STORE }); }
+
+  const user = await verifyUser(env, req);
+  if (!user?.id) return json(401, { ok: false, error: 'Sign in to link your listing.' }, { ...CORS, ...NO_STORE });
+
+  const slug = String(body?.slug ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64);
+  if (!slug) return json(422, { ok: false, error: 'missing slug' }, { ...CORS, ...NO_STORE });
+
+  // Before the lookup, so this cannot be used to try addresses at speed.
+  if (!(await checkRateLimit(env, clientIp(req), 30))) {
+    return json(429, { ok: false, error: 'Too many changes from this connection today. Try again tomorrow.' }, { ...CORS, ...NO_STORE });
+  }
+
+  const url = `https://startups.co.ke/startups/community/${slug}`;
+  const found = await getListingRow(env, slug);
+  // A double press or a retry after a dropped reply is still a success.
+  if (found && found.rec.userId === user.id) return json(200, { ok: true, slug, url }, { ...CORS, ...NO_STORE });
+  if (!found || !canLink(found.rec, user.email)) {
+    return json(404, { ok: false, error: NOT_LINKABLE }, { ...CORS, ...NO_STORE });
+  }
+  if (!(await mailboxProofRequired(env))) {
+    return json(503, { ok: false, error: 'We could not check your email address just now. Please try again shortly.' }, { ...CORS, ...NO_STORE });
+  }
+
+  const stored = found.row.data && typeof found.row.data === 'object' ? found.row.data : {};
+  const r = await linkListing(env, slug, stored, user);
+  if (!r.ok) return json(503, { ok: false, error: 'Listing storage is momentarily unavailable. Please try again.' }, { ...CORS, ...NO_STORE });
+  if (!r.changed) return json(404, { ok: false, error: NOT_LINKABLE }, { ...CORS, ...NO_STORE });
+
+  bg(ctx, attemptEmail(env, {
+    subject: `[listing linked] ${found.rec.name} is now linked to ${user.email}`,
+    text: [
+      'A founder signed in and linked a listing that was published without an account. They can now edit it.',
+      '',
+      digestLines({ name: found.rec.name, website: found.rec.website, 'linked to': user.email }),
+      '',
+      `Live at: ${url}`,
+      '--',
+      'Automated ping from startups.co.ke.',
+    ].join('\n'),
+  }));
+  return json(200, { ok: true, slug, url }, { ...CORS, ...NO_STORE });
 }
 
 /**
@@ -374,7 +445,7 @@ async function handleListingUpdate(req, env) {
   const found = await getListingRow(env, slug);
   const ownerId = String(found?.rec?.userId || '');
   if (!found || !ownerId || ownerId !== user.id) {
-    return json(404, { ok: false, error: 'This listing is not under your account. If you submitted it without signing in, email us and we will link it to you.' }, { ...CORS, ...NO_STORE });
+    return json(404, { ok: false, error: 'This listing is not under your account. If you published it without signing in, sign in with the email you typed on the form and link it under Your listings.' }, { ...CORS, ...NO_STORE });
   }
 
   const ip = clientIp(req);
@@ -603,6 +674,17 @@ async function handleDeskData(req, env) {
   if (action === 'delete' && slug) {
     const ok = await deleteListing(env, slug);
     return ok ? json(200, { ok: true, action, slug }, NO_STORE) : json(500, { ok: false, error: 'delete failed' }, NO_STORE);
+  }
+  if (action === 'link-email' && slug) {
+    const email = String(body?.email ?? '').trim();
+    if (email.length > 160 || !EMAIL_RE.test(email)) return json(422, { ok: false, error: 'Type a valid email address.' }, NO_STORE);
+    const found = await getListingRow(env, slug);
+    if (!found) return json(404, { ok: false, error: 'listing not found' }, NO_STORE);
+    const r = await setLinkEmail(env, slug, found.row.data || {}, email);
+    if (!r.ok) return json(500, { ok: false, error: 'update failed' }, NO_STORE);
+    return r.changed
+      ? json(200, { ok: true, action, slug }, NO_STORE)
+      : json(409, { ok: false, error: 'This listing already has an owner, or is not live.' }, NO_STORE);
   }
   if (action === 'done' && id) {
     const ok = await queueMarkDone(env, id);
@@ -836,6 +918,7 @@ export default {
       if (path === '/api/newsletter' || path === '/.netlify/functions/newsletter') return handleNewsletter(req, env, ctx);
       if (path === '/api/logo-upload-url') return handleLogoUploadUrl(req, env);
       if (path === '/api/listing-update') return handleListingUpdate(req, env);
+      if (path === '/api/listing-link') return handleListingLink(req, env, ctx);
       // NOTE: /api/notify was DELETED — an unauthenticated, unlimited endpoint
       // that emailed the desk with attacker-controlled content and reply-to
       // (spam + phishing + Resend-quota vector). The database records are the

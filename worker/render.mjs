@@ -499,9 +499,10 @@ export function deskHtml(env) {
       var act = await fetch('/desk/data', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess.access_token },
-        body: JSON.stringify({ action: b.dataset.act, slug: b.dataset.slug || undefined, id: b.dataset.id || undefined }),
+        body: JSON.stringify({ action: b.dataset.act, slug: b.dataset.slug || undefined, id: b.dataset.id || undefined,
+          email: b.dataset.act === 'link-email' ? b.parentNode.querySelector('input').value : undefined }),
       });
-      if (!act.ok) throw new Error('HTTP ' + act.status);
+      if (!act.ok) { var why = await act.json().catch(function () { return {}; }); throw new Error(why.error || 'HTTP ' + act.status); }
       loadDesk();
     } catch (err) {
       b.disabled = false; b.textContent = label;
@@ -555,7 +556,11 @@ export function deskHtml(env) {
         esc(String(l.createdAt || '').slice(0, 10)) + '</span>' + acts + '</span></div><div class="card-b">' +
         esc(l.tagline || '') + '<br><span class="mut">' + esc(l.sector || '') + ' · ' + esc(l.stage || '') + ' · ' + esc(l.county || '') +
         ' · ' + esc(l.website || '') + (l.founderName ? ' · founder ' + esc(l.founderName) : '') + '</span>' +
-        (l.slug ? '<br><a href="/startups/community/' + esc(l.slug) + '">open page →</a>' : '') + '</div></div>';
+        (l.slug ? '<br><a href="/startups/community/' + esc(l.slug) + '">open page →</a>' : '') +
+        (l.userId ? '<p class="mut" style="margin:8px 0 0">The founder can edit this listing' + (l.linkedEmail ? ' (' + esc(l.linkedEmail) + ')' : '') + '.</p>'
+          : l.slug ? '<p class="mut" style="margin:8px 0 0">Published without an account. Whoever signs in with this email can link and edit it:</p>' +
+            '<div class="row" style="margin-top:4px"><input type="email" aria-label="Founder email for ' + esc(l.name) + '" placeholder="founder email" value="' + esc(l.claimEmail || l.email || '') + '" style="max-width:280px" />' +
+            '<button class="act ghost" data-act="link-email" data-slug="' + esc(l.slug) + '">Save email</button></div>' : '') + '</div></div>';
     });
 
     html += '<h2>Desk account</h2>' +

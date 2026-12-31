@@ -576,6 +576,86 @@ export async function updateListingByOwner(env, slug, userId, patch, status) {
   return { ok: r.status >= 200 && r.status < 300, row: row ? rowToRec(row) : null };
 }
 
+/* ---- linking a listing that was published without an account ---- */
+
+/** Trim + lowercase A-Z only. Not toLowerCase(): that folds look-alikes such
+ *  as the Kelvin sign into plain letters, and this value decides ownership. */
+export const normEmail = (v) => String(v ?? '').trim().replace(/[A-Z]/g, (c) => c.toLowerCase());
+
+/** The one address that may link this listing. An address set on the desk
+ *  (`claimEmail`) replaces whatever was typed on the anonymous form. */
+export const linkEmail = (rec) => normEmail(rec?.claimEmail) || normEmail(rec?.email);
+
+/** Only a live listing with no owner can be linked. A listing that has an
+ *  owner never changes hands here, and one the desk took down stays down. */
+export const canLink = (rec, email) =>
+  Boolean(rec && !rec.userId && rec.status === 'published' && normEmail(email) && linkEmail(rec) === normEmail(email));
+
+/**
+ * Does a session on this project prove control of the mailbox? Supabase marks
+ * every address "confirmed" at sign-up when its "Confirm email" switch is off,
+ * so email_confirmed_at alone is not proof. Anything but a clear yes is a no.
+ */
+export async function mailboxProofRequired(env) {
+  try {
+    const r = await fetch(`${sbUrl(env)}/auth/v1/settings`, {
+      headers: { apikey: sbAnon(env) },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!r.ok) return false;
+    return (await r.json())?.mailer_autoconfirm === false;
+  } catch {
+    return false;
+  }
+}
+
+/** Unowned live listings this address may link. null = storage error. */
+export async function listLinkableByEmail(env, email) {
+  const want = normEmail(email);
+  if (!want) return [];
+  // ILIKE only narrows the rows (its wildcards are escaped); canLink decides.
+  const pattern = encodeURIComponent(want.replace(/[\\%_]/g, '\\$&'));
+  const owner = encodeURIComponent('data->>userId');
+  const pages = await Promise.all(['email', 'claimEmail'].map((field) => sb(
+    env,
+    `/rest/v1/community_startups?${encodeURIComponent(`data->>${field}`)}=ilike.${pattern}&${owner}=is.null&status=eq.published&select=*&order=created_at.desc&limit=50`,
+  )));
+  if (pages.some((p) => !Array.isArray(p.data))) return null;
+  const bySlug = new Map();
+  for (const rec of pages.flatMap((p) => p.data).map(rowToRec)) {
+    if (canLink(rec, want)) bySlug.set(rec.slug, rec);
+  }
+  return [...bySlug.values()];
+}
+
+/**
+ * PATCH `data` only while the row still has no owner AND still carries the
+ * exact addresses that were checked. Two people pressing at once, or a desk
+ * change in between, therefore match zero rows. Returns true if a row changed.
+ */
+async function patchUnowned(env, slug, stored, data) {
+  const same = (field) => {
+    const k = encodeURIComponent(`data->>${field}`);
+    const v = stored?.[field];
+    return v === undefined || v === null ? `${k}=is.null` : `${k}=eq.${encodeURIComponent(String(v))}`;
+  };
+  const r = await sb(
+    env,
+    `/rest/v1/community_startups?slug=eq.${encodeURIComponent(slug)}&${encodeURIComponent('data->>userId')}=is.null&${same('email')}&${same('claimEmail')}&status=eq.published`,
+    { method: 'PATCH', body: { data, updated_at: new Date().toISOString() }, prefer: 'return=representation' },
+  );
+  return { ok: r.status >= 200 && r.status < 300, changed: Array.isArray(r.data) && r.data.length > 0 };
+}
+
+/** Give an unowned listing its first owner. Callers must check canLink first. */
+export const linkListing = (env, slug, stored, user) => patchUnowned(env, slug, stored, {
+  ...stored, userId: user.id, linkedAt: new Date().toISOString(), linkedEmail: normEmail(user.email),
+});
+
+/** Desk: choose which address may link an unowned listing. */
+export const setLinkEmail = (env, slug, stored, email) =>
+  patchUnowned(env, slug, stored, { ...stored, claimEmail: normEmail(email) });
+
 /** Idempotency: find a previously published listing with this clientRef. */
 export async function findByClientRef(env, clientRef) {
   const k = encodeURIComponent('data->>clientRef');
